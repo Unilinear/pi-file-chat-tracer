@@ -19,8 +19,10 @@
       "./skills"
     ]
   },
-  "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "*",
+  "dependencies": {
     "typebox": "^1.1.39"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
   }
 }
