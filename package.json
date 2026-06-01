@@ -1,0 +1,15 @@
+{
+  "name": "pi-file-chat-tracer",
+  "version": "0.1.0",
+  "description": "Pi package that aligns conversation tree checkpoints with git file-state checkpoints for safe AI exploration.",
+  "keywords": ["pi-package", "pi", "agent", "git", "checkpoint", "tracer"],
+  "type": "module",
+  "pi": {
+    "extensions": ["./extensions"],
+    "skills": ["./skills"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  }
+}
