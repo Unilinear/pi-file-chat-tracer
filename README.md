@@ -1,39 +1,132 @@
-# pi-file-chat-tracer
+# @unilinear/pi-file-chat-tracer
 
-Global Pi package for aligning conversation-tree exploration with git file-state checkpoints.
+A global [Pi](https://pi.dev) package that aligns **conversation tree navigation** with **git file-state checkpoints**.
 
-## What it provides
+It lets you explore aggressively with an AI coding agent while keeping a clean way to decide later:
 
-Extension commands:
+- keep the generated files and return only the chat context with `/tree`;
+- restore both chat and files;
+- cherry-pick useful files;
+- discard rough code but keep distilled lessons.
 
-- `/trace-explore <idea>`: create `exp/<idea>` branch and start anchor.
-- `/trace-checkpoint <name> | <reason>`: commit current file state and link to current Pi leaf.
-- `/trace-status`: show branch, HEAD, dirty count, recent anchors.
-- `/trace-restore <commit>`: confirmed `git reset --hard <commit>`.
+## Why
 
-Agent tools:
+Pi's `/tree` can move through conversation branches, while git can move through file history. This package records anchors between the two:
 
-- `tracer_checkpoint`: rate-limited milestone checkpoint.
-- `tracer_status`: inspect current anchors.
+```text
+Pi leaf id  <->  git branch  <->  git commit  <->  checkpoint name
+```
 
-Skill:
+Tracer records are stored per repository under:
 
-- `file-chat-tracer`: workflow for merge/cherry-pick/reset/lesson-only decisions.
+```text
+.git/pi-tracer/records.jsonl
+```
 
-## Safety policy
+They do not dirty your worktree.
 
-- No autonomous reset.
-- No autonomous branch switching except explicit `/trace-explore` user command.
-- Agent checkpoint tool is rate-limited and requires a meaningful reason.
-- Tracer records are stored under `.git/pi-tracer/records.jsonl`, so they do not dirty the worktree.
+## Install
 
-## Recommended flow
+```bash
+pi install npm:@unilinear/pi-file-chat-tracer
+```
+
+or from GitHub:
+
+```bash
+pi install git:github.com/unilinear/pi-file-chat-tracer
+```
+
+Reload Pi after installation if needed:
+
+```text
+/reload
+```
+
+## Commands
+
+### Start an exploration branch
+
+```text
+/trace-explore <idea>
+```
+
+Creates `exp/<idea>`, makes a start checkpoint, and records the current chat leaf.
+
+### Manual checkpoint
+
+```text
+/trace-checkpoint <name> | <reason>
+```
+
+Commits current file changes and links the commit to the current Pi leaf.
+
+### Status
+
+```text
+/trace-status
+```
+
+Shows current branch, HEAD, dirty count, and recent file-chat anchors.
+
+### Restore files
+
+```text
+/trace-restore <commit>
+```
+
+Runs a confirmed `git reset --hard <commit>`.
+
+## Agent tools
+
+The package exposes two tools to the model:
+
+- `tracer_status`: inspect current git/tracer state.
+- `tracer_checkpoint`: create a rate-limited milestone checkpoint.
+
+The checkpoint tool is intentionally conservative: it has a per-session limit and requires a meaningful reason.
+
+## `/tree` integration
+
+The extension listens to Pi tree events:
+
+- `session_before_tree`: injects recent tracer anchors into the tree summary.
+- `session_tree`: records the new leaf id with the current git branch/commit.
+- `session_before_fork`: if an anchor exists for a forked node, shows restore instructions instead of restoring automatically.
+
+This gives `/tree` enough checkpoint history to align conversation return points with file return points.
+
+## Safety model
+
+This package is deliberately conservative:
+
+- no autonomous reset;
+- no autonomous merge;
+- no autonomous branch switching except explicit `/trace-explore` user command;
+- destructive restore requires confirmation;
+- agent checkpointing is rate-limited;
+- tracer metadata is stored inside `.git/`, not committed to your project.
+
+## Recommended workflow
 
 ```text
 /trace-explore new-idea
-# let agent explore
-/trace-checkpoint milestone | why it matters
+# let the agent explore
+/trace-checkpoint rough-v1 | first working prototype, still needs cleanup
 # use /tree if context is polluted
 /trace-status
 # choose: merge, cherry-pick, reset, or keep only lessons
 ```
+
+At the end of each exploration, classify the result:
+
+```text
+A. keep code and lessons  -> merge/promote
+B. keep only some files   -> cherry-pick
+C. keep only lessons      -> write notes, reset/delete branch
+D. discard all            -> delete branch
+```
+
+## License
+
+MIT

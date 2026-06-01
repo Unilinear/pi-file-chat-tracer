@@ -1,16 +1,35 @@
 {
-  "name": "pi-file-chat-tracer",
+  "name": "@unilinear/pi-file-chat-tracer",
   "version": "0.1.0",
-  "description": "Pi package that aligns conversation tree checkpoints with git file-state checkpoints for safe AI exploration.",
+  "description": "Align Pi conversation tree navigation with git file-state checkpoints for safe AI exploration and rollback.",
   "keywords": [
     "pi-package",
     "pi",
+    "pi-agent",
     "agent",
     "git",
     "checkpoint",
-    "tracer"
+    "tracer",
+    "tree",
+    "rollback"
   ],
+  "homepage": "https://github.com/unilinear/pi-file-chat-tracer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/unilinear/pi-file-chat-tracer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/unilinear/pi-file-chat-tracer/issues"
+  },
+  "license": "MIT",
   "type": "module",
+  "files": [
+    "README.md",
+    "LICENSE",
+    "extensions",
+    "skills",
+    "package.json"
+  ],
   "pi": {
     "extensions": [
       "./extensions"
